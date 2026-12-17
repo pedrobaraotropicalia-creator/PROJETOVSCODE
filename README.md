@@ -104,7 +104,7 @@ Cada instancia copia o banco para uma pasta so dela (`copias/<partida>/`), e o o
 
 - Nao edite nem apague `trava.json`. Sem ele, mas com copias em `copias/`, o sistema se recusa a subir, para nao voltar a um banco antigo. Para refaze-lo, grave `{"dona":"manual","caminho":"copias/PASTA_MAIS_RECENTE_COM_ARQUIVOS","anteriores":[]}`, com o servico parado, depois de conferir a copia com `litestream restore`.
 - Nao crie regra de ciclo de vida que apague objetos por idade no bucket: ela apagaria a copia que vale se o sistema ficasse dias sem reiniciar.
-- **Nao volte para uma revisao de antes da trava** (Cloud Run > Revisoes): ela le a pasta antiga `caixa/`, parada no dia da troca, e as lojas veriam um banco velho. Para desfazer uma mudanca, reverta o commit e faca um deploy novo.
+- **Nao volte para uma revisao de antes da trava** (Cloud Run > Revisoes): ela le a pasta antiga `caixa/`, parada no dia da troca, e as lojas veriam um banco velho. Para desfazer uma mudanca posterior a trava, reverta o commit e faca um deploy novo. Para retirar a propria trava, antes copie para `caixa/`, com o servico parado e a pasta esvaziada, a copia indicada em `caminho` no `trava.json`.
 - A pasta `caixa/` nao e mais usada depois da primeira partida com a trava. Guarde-a por uns dias e depois apague a mao.
 
 ## Alternativa: VM no Compute Engine
