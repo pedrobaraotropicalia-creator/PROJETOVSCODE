@@ -92,11 +92,20 @@ Feita uma vez, em 20/10/2026, antes do primeiro deploy com o Litestream (no Clou
 
 ### Cuidados
 
-- O Litestream exige um unico replicador: nunca mais de 1 instancia, nem dois servicos no mesmo bucket.
-- Faca deploy fora do horario das lojas: por alguns segundos a instancia antiga e a nova rodam juntas, e o que for gravado nesse intervalo se perde.
+- Mantenha o maximo de 1 instancia e nunca aponte dois servicos para o mesmo bucket. O Cloud Run pode passar do maximo por pouco tempo; a trava de instancia (abaixo) protege os dados nesse caso.
+- Prefira fazer deploy fora do horario das lojas: na troca de instancia, quem esta usando pode esperar alguns segundos.
 - Cada escrita so responde depois de o Litestream confirmar o envio ao bucket (`server/src/replicacao.ts`), entao o Cloud Run continua cobrado por requisicao, sem CPU sempre alocada. O bucket custa centavos por mes.
 - Na partida, `deploy/verificarBanco.mjs` confere o banco restaurado. Se o log mostrar `Banco restaurado com erro de integridade`, os indices foram refeitos e o sistema subiu, mas confira os ultimos lancamentos. Se mostrar `continua com erro depois do REINDEX` ou `malformed`, a instancia nao sobe: restaure um momento anterior, como abaixo, e nao apague nada do bucket.
-- O bucket guarda uma semana de copias (`deploy/litestream.yml`). Para ver o banco de um momento anterior, numa maquina com acesso ao bucket: `litestream restore -o caixa.db -timestamp 2026-10-20T15:00:00Z gs://financeiroapp-508921-caixa/caixa`.
+- O bucket guarda uma semana de copias. Para ver o banco de um momento anterior, numa maquina com acesso ao bucket, veja qual copia valia (`gcloud storage cat gs://financeiroapp-508921-caixa/trava.json`: em `anteriores`, a primeira com `ate` depois do momento desejado; se nenhuma, `caminho`) e restaure dela: `litestream restore -o caixa.db -timestamp 2026-12-20T15:00:00Z gs://financeiroapp-508921-caixa/CAMINHO`.
+
+### Trava de instancia
+
+Cada instancia copia o banco para uma pasta so dela (`copias/<partida>/`), e o objeto `trava.json` diz qual instancia e a dona e qual copia vale. Quem perde a trava recusa as gravacoes e desliga, e a tela repete o pedido sozinha. As copias que deixaram de valer ha mais de uma semana sao apagadas pelo sistema.
+
+- Nao edite nem apague `trava.json`. Sem ele, mas com copias em `copias/`, o sistema se recusa a subir, para nao voltar a um banco antigo. Para refaze-lo, grave `{"dona":"manual","caminho":"copias/PASTA_MAIS_RECENTE_COM_ARQUIVOS","anteriores":[]}`, com o servico parado, depois de conferir a copia com `litestream restore`.
+- Nao crie regra de ciclo de vida que apague objetos por idade no bucket: ela apagaria a copia que vale se o sistema ficasse dias sem reiniciar.
+- **Nao volte para uma revisao de antes da trava** (Cloud Run > Revisoes): ela le a pasta antiga `caixa/`, parada no dia da troca, e as lojas veriam um banco velho. Para desfazer uma mudanca, reverta o commit e faca um deploy novo.
+- A pasta `caixa/` nao e mais usada depois da primeira partida com a trava. Guarde-a por uns dias e depois apague a mao.
 
 ## Alternativa: VM no Compute Engine
 
