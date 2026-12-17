@@ -1,6 +1,7 @@
 // Verifica o banco restaurado do bucket antes de o app e o Litestream abrirem (deploy/iniciar.sh). Índice que não bate com a tabela
 // é refeito a partir dela (REINDEX) e a partida segue; se ainda sobrar erro, sai com código 1 e a instância não sobe.
-// Em 17/12/2026 um índice inconsistente na cópia (Litestream 0.5.17) deixou o sistema fora do ar até esta verificação existir.
+// Em 17/12/2026 um índice inconsistente na cópia (duas instâncias gravando no mesmo caminho, ver server/src/trava.ts) deixou o
+// sistema fora do ar até esta verificação existir.
 import fs from 'node:fs';
 import Database from 'better-sqlite3';
 
