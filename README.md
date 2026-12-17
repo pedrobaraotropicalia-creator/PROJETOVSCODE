@@ -95,6 +95,7 @@ Feita uma vez, em 20/10/2026, antes do primeiro deploy com o Litestream (no Clou
 - O Litestream exige um unico replicador: nunca mais de 1 instancia, nem dois servicos no mesmo bucket.
 - Faca deploy fora do horario das lojas: por alguns segundos a instancia antiga e a nova rodam juntas, e o que for gravado nesse intervalo se perde.
 - Cada escrita so responde depois de o Litestream confirmar o envio ao bucket (`server/src/replicacao.ts`), entao o Cloud Run continua cobrado por requisicao, sem CPU sempre alocada. O bucket custa centavos por mes.
+- Na partida, `deploy/verificarBanco.mjs` confere o banco restaurado. Se o log mostrar `Banco restaurado com erro de integridade`, os indices foram refeitos e o sistema subiu, mas confira os ultimos lancamentos. Se mostrar `continua com erro depois do REINDEX` ou `malformed`, a instancia nao sobe: restaure um momento anterior, como abaixo, e nao apague nada do bucket.
 - O bucket guarda uma semana de copias (`deploy/litestream.yml`). Para ver o banco de um momento anterior, numa maquina com acesso ao bucket: `litestream restore -o caixa.db -timestamp 2026-10-20T15:00:00Z gs://financeiroapp-508921-caixa/caixa`.
 
 ## Alternativa: VM no Compute Engine

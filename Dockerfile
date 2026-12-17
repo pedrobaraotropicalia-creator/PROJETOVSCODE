@@ -5,7 +5,7 @@ RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 
-FROM litestream/litestream:0.5.17 AS litestream
+FROM litestream/litestream:0.5.21 AS litestream
 
 FROM node:22-bookworm-slim
 WORKDIR /app
@@ -19,7 +19,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=litestream /usr/local/bin/litestream /usr/local/bin/litestream
 COPY --from=litestream /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY deploy/litestream.yml /etc/litestream.yml
-COPY deploy/iniciar.sh ./deploy/iniciar.sh
+COPY deploy/iniciar.sh deploy/verificarBanco.mjs ./deploy/
 
 ENV PORT=8080
 ENV DATABASE_FILE=/tmp/data/caixa.db

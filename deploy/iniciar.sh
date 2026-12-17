@@ -10,5 +10,7 @@ export LITESTREAM_SOCKET=/tmp/litestream.sock
 mkdir -p "$(dirname "$DATABASE_FILE")"
 # sem cópia no bucket (primeira partida), o app cria o banco vazio. Uma falha de permissão ou de rede derruba a partida: a revisão
 # nova não sobe, a anterior continua atendendo e o banco do bucket fica intacto
-litestream restore -if-db-not-exists -if-replica-exists -integrity-check quick "$DATABASE_FILE"
+litestream restore -if-db-not-exists -if-replica-exists "$DATABASE_FILE"
+# refaz índices inconsistentes da cópia; qualquer outro dano derruba a partida, também sem mexer no bucket
+node deploy/verificarBanco.mjs "$DATABASE_FILE"
 exec litestream replicate -exec "node server/dist/server.js"
