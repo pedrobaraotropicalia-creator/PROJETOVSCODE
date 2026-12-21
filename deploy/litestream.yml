@@ -1,11 +1,12 @@
 # Litestream 0.5 (Dockerfile): copia o SQLite para o Cloud Storage a cada escrita. deploy/iniciar.sh restaura o banco do bucket
-# na partida e sobe o app com "litestream replicate -exec". Só uma instância pode replicar o mesmo caminho do bucket.
+# na partida e sobe o app com "litestream replicate -exec". Só uma instância pode replicar o mesmo caminho do bucket, por isso cada uma
+# tem o seu (LITESTREAM_CAMINHO, definido pela trava de instância, server/src/trava.ts).
 dbs:
   - path: ${DATABASE_FILE}
     replica:
       type: gs
       bucket: ${LITESTREAM_BUCKET}
-      path: caixa
+      path: ${LITESTREAM_CAMINHO}
 
 # guarda uma semana de cópias para restaurar um momento anterior (litestream restore -timestamp)
 snapshot:
